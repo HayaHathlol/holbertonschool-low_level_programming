@@ -180,3 +180,19 @@ holberton holberton
 **Why it is wrong:** Local (automatic) variables in C are **not** initialized. Their value is indeterminate, whatever bytes were already on the stack. Only static and global variables are zero-initialized.
 
 **Correction:** At step 1, `a`, `b` and `arr` are indeterminate until they are first assigned.
+
+---
+
+## Heap ownership
+
+"Owner" = the pointer variable responsible for eventually passing the block to `free`. Aliases can read and write the block but must not free it a second time.
+
+| Block | Created by | Owner after creation | Ownership transfer | Freed by | Status at exit |
+|-------|-----------|---------------------|--------------------|----------|----------------|
+| A (`heap.c`, 10 B) | `malloc` in `make_copy` | `dst` (stack, `make_copy`) | Returned to `main`: `a` becomes the owner. `dst` dies with its frame. `b` is only an alias, not an owner. | `free(a)` in `main` | Freed |
+| B (`heap.c`, 12 B) | `malloc` in `main` | `arr` | none | `free(arr)` in `main` | Freed |
+
+Rules shown by these programs:
+- A function that returns a heap pointer **transfers ownership** to the caller. The caller must free it.
+- Stack memory is never freed with `free`; it becomes invalid automatically when its function returns. Returning the **value** of a pointer is safe; returning the **address of a local variable** is not.
+- After `free`, every pointer holding that address (owner and aliases) is dangling. Only reassigning each one (for example to NULL) removes the danger.
