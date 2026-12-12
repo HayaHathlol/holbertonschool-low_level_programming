@@ -1,6 +1,33 @@
 #include "hash_tables.h"
 
 /**
+ * create_node - creates a new hash node
+ * @key: the key
+ * @value_copy: already duplicated value
+ *
+ * Return: pointer to the new node, or NULL on failure
+ */
+hash_node_t *create_node(const char *key, char *value_copy)
+{
+	hash_node_t *node;
+
+	node = malloc(sizeof(hash_node_t));
+	if (node == NULL)
+		return (NULL);
+
+	node->key = strdup(key);
+	if (node->key == NULL)
+	{
+		free(node);
+		return (NULL);
+	}
+	node->value = value_copy;
+	node->next = NULL;
+
+	return (node);
+}
+
+/**
  * hash_table_set - adds or updates an element in the hash table
  * @ht: the hash table
  * @key: the key (cannot be an empty string)
@@ -14,8 +41,9 @@ int hash_table_set(hash_table_t *ht, const char *key, const char *value)
 	hash_node_t *node;
 	char *value_copy;
 
-	if (ht == NULL || ht->array == NULL || key == NULL || *key == '\0'
-	    || value == NULL)
+	if (ht == NULL || ht->array == NULL || key == NULL || *key == '\0')
+		return (0);
+	if (value == NULL)
 		return (0);
 
 	value_copy = strdup(value);
@@ -33,20 +61,12 @@ int hash_table_set(hash_table_t *ht, const char *key, const char *value)
 		}
 	}
 
-	node = malloc(sizeof(hash_node_t));
+	node = create_node(key, value_copy);
 	if (node == NULL)
 	{
 		free(value_copy);
 		return (0);
 	}
-	node->key = strdup(key);
-	if (node->key == NULL)
-	{
-		free(value_copy);
-		free(node);
-		return (0);
-	}
-	node->value = value_copy;
 	node->next = ht->array[index];
 	ht->array[index] = node;
 
